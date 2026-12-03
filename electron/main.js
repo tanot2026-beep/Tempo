@@ -1,51 +1,54 @@
-const { app, BrowserWindow, shell, session, dialog } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
-function readUrl() {
-  try {
-    const u = JSON.parse(fs.readFileSync(path.join(__dirname, 'config.json'), 'utf8')).url;
-    if (u) return u;
-  } catch (e) {}
-  return '';
-}
-const APP_URL = readUrl();
-
-if (!app.requestSingleInstanceLock()) { app.quit(); }
+if (!app.requestSingleInstanceLock()) app.quit();
 
 let win;
 function create() {
-  if (!APP_URL) {
-    dialog.showErrorBox('AMR Equipment Report', 'App URL is not configured (config.json).');
-    app.quit(); return;
-  }
-  const origin = new URL(APP_URL).origin;
   win = new BrowserWindow({
-    width: 1280, height: 860, minWidth: 900, minHeight: 600,
-    title: 'AMR Equipment Report',
+    width: 1100, height: 860, minWidth: 800, minHeight: 600,
+    title: 'AMR Plate Report',
     icon: path.join(__dirname, 'build', 'icon.ico'),
     autoHideMenuBar: true,
-    backgroundColor: '#EBEEF2',
+    backgroundColor: '#F4F2EE',
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true }
   });
   win.removeMenu();
 
-  // camera (QR scanner) allowed for the app itself only
-  session.defaultSession.setPermissionRequestHandler((wc, perm, cb) => {
-    cb(['media', 'clipboard-sanitized-write', 'fullscreen'].includes(perm) && wc.getURL().startsWith(origin));
-  });
-
-  // links to other sites open in the normal browser; same-site / blob / about pages stay in-app
+  // The report opens its print view in a pop-up (window.open). Keep it in-app and make print() save a PDF.
   win.webContents.setWindowOpenHandler(({ url }) => {
-    if (url.startsWith(origin) || url.startsWith('blob:') || url === 'about:blank') return { action: 'allow' };
-    shell.openExternal(url); return { action: 'deny' };
+    if (url === 'about:blank' || url === '') {
+      return { action: 'allow', overrideBrowserWindowOptions: {
+        width: 900, height: 900, autoHideMenuBar: true,
+        icon: path.join(__dirname, 'build', 'icon.ico'),
+        webPreferences: { preload: path.join(__dirname, 'preload-print.js'), contextIsolation: false, nodeIntegration: false, sandbox: true }
+      } };
+    }
+    if (/^https?:/.test(url)) shell.openExternal(url);
+    return { action: 'deny' };
   });
-
-  win.webContents.on('did-fail-load', (e, code, desc, url, isMain) => {
-    if (isMain && code !== -3) win.loadFile(path.join(__dirname, 'offline.html'));
-  });
-  win.loadURL(APP_URL);
+  win.webContents.on('will-navigate', e => e.preventDefault());
+  win.loadFile(path.join(__dirname, 'PlateReport.html'));
 }
+
+ipcMain.on('print-to-pdf', async (event) => {
+  const wc = event.sender;
+  const owner = BrowserWindow.fromWebContents(wc);
+  try {
+    const title = (wc.getTitle() || 'Report').replace(/[\\/:*?"<>|]/g, '_');
+    const data = await wc.printToPDF({ printBackground: true, preferCSSPageSize: true, pageSize: 'A4' });
+    const r = await dialog.showSaveDialog(owner, {
+      title: 'Save PDF', defaultPath: path.join(app.getPath('documents'), title + '.pdf'),
+      filters: [{ name: 'PDF', extensions: ['pdf'] }]
+    });
+    if (r.canceled || !r.filePath) return;
+    fs.writeFileSync(r.filePath, data);
+    shell.showItemInFolder(r.filePath);
+  } catch (e) {
+    dialog.showErrorBox('PDF', String(e && e.message || e));
+  }
+});
 
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
 app.whenReady().then(create);

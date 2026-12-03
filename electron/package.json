@@ -1,7 +1,7 @@
 {
-  "name": "amr-equipment-report",
+  "name": "amr-plate-report",
   "version": "1.0.0",
-  "description": "AMR Asia - Project Equipment Report (desktop)",
+  "description": "AMR Asia - Plate Report (offline desktop)",
   "main": "main.js",
   "author": "AMR Asia",
   "scripts": {
@@ -13,11 +13,24 @@
     "electron-builder": "25.1.8"
   },
   "build": {
-    "appId": "asia.amr.equipmentreport",
-    "productName": "AMR Equipment Report",
-    "directories": { "output": "dist", "buildResources": "build" },
-    "files": ["main.js", "offline.html", "config.json", "package.json"],
-    "win": { "target": "portable", "icon": "build/icon.ico" },
-    "portable": { "artifactName": "AMR-Equipment-Report.exe" }
+    "appId": "asia.amr.platereport",
+    "productName": "AMR Plate Report",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload-print.js",
+      "PlateReport.html",
+      "package.json"
+    ],
+    "win": {
+      "target": "portable",
+      "icon": "build/icon.ico"
+    },
+    "portable": {
+      "artifactName": "AMR-Plate-Report.exe"
+    }
   }
 }
