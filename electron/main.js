@@ -7,7 +7,7 @@ if (!app.requestSingleInstanceLock()) app.quit();
 let win;
 function create() {
   win = new BrowserWindow({
-    width: 1100, height: 860, minWidth: 800, minHeight: 600,
+    width: 1280, height: 820, minWidth: 900, minHeight: 600,
     title: 'AMR Plate Report',
     icon: path.join(__dirname, 'build', 'icon.ico'),
     autoHideMenuBar: true,

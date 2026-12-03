@@ -1,4 +1,4 @@
-<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Plate Report (offline)</title><style>
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AMR Plate Report</title><style>
 /* ─── TOKENS ────────────────────────────────────────────── */
 :root{
   --bg:#F4F2EE;--surface:#FFFFFF;--ink:#1F1D1A;--ink-soft:#4F4B45;--ink-faint:#645F57;
@@ -1513,8 +1513,100 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.btn:focus-visib
 .wb-act .btn[hidden]{display:none!important}.wb-nm{display:grid;gap:12px;min-width:min(320px,80vw)}.wb-nm .inp{min-height:46px;font-size:16px}.wb-nm .btn{min-height:46px}
 .wb-row.done{background:rgba(46,125,50,.12);border-color:#2e7d32;box-shadow:inset 4px 0 0 #2e7d32}.wb-dn{color:#2e7d32;font-weight:700;font-size:12px;white-space:nowrap}.wb-dn::before{content:'✓ '}
 
-body{margin:0;background:var(--bg)}.of-w{max-width:980px;margin:0 auto;padding:16px}.of-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.of-h h1{font-size:18px;margin:0}.of-b{font-size:11px;color:var(--muted,#888)}</style></head><body>
-<div class="of-w"><div class="of-h"><h1>PM / CM work orders</h1><button type="button" class="lang-toggle" aria-label="Language / ภาษา"><span data-l="th">TH</span><span data-l="en">EN</span></button></div>
+body{margin:0;background:var(--bg)}.of-w{max-width:980px;margin:0 auto;padding:16px}.of-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.of-h h1{font-size:18px;margin:0}.of-b{font-size:11px;color:var(--muted,#888)}</style><style id="desktop-ui">/* Desktop layer for PlateReport.html — loaded after the base styles. */
+:root{--d-bg:#EDF0F3;--d-ink:#16212C;--d-soft:#5A6672;--d-line:#D5DCE3;--d-line2:#E7EBEF;--d-head:#F5F7F9;--d-steel:#222D3A;--d-red:#CF3326;--d-red-d:#B52E21;--d-ok:#15803D;--d-warn:#B45309}
+body{font-family:"Segoe UI Variable Text","Segoe UI","Leelawadee UI","Noto Sans Thai",system-ui,sans-serif;font-size:14px;background:var(--d-bg);color:var(--d-ink)}
+body .of-w{max-width:1360px;padding:0 28px 40px}
+body .of-h{position:sticky;top:0;z-index:20;margin:0 -28px 22px;padding:11px 28px;background:var(--d-steel);color:#fff;display:flex;align-items:center;gap:12px}
+.of-mark{width:30px;height:30px;flex:none;display:block}
+body .of-h h1{font-size:16px;font-weight:600;margin-right:auto;letter-spacing:.01em}
+body .of-w>.card{background:none;border:0;box-shadow:none;margin:0}
+body .of-w>.card>.card-b{padding:0}
+.of-b{margin-top:18px;color:var(--d-soft)}
+
+/* two-pane workspace */
+#wbHost{display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-areas:"tabs go" "chk go" "list go";column-gap:24px;grid-template-rows:auto auto 1fr;align-items:start}
+#wbHost:has(>.wb-go[hidden]){grid-template-columns:minmax(0,1fr);grid-template-areas:"tabs" "chk" "list";grid-template-rows:auto}
+#wbHost>.wb-tabs{grid-area:tabs}#wbHost>#wbChk{grid-area:chk}#wbHost>#wbList{grid-area:list;min-width:0}
+#wbHost>.wb-go{grid-area:go;position:sticky;top:76px;margin:0}
+
+body .wb-tabs{display:inline-flex;gap:2px;padding:3px;background:#DCE2E8;border-radius:10px;margin:0 0 14px;width:max-content}
+body .wb-tabs button{flex:none;min-width:92px;min-height:34px;border:0;border-radius:8px;background:transparent;color:var(--d-soft);font:600 14px/1 inherit;font-family:inherit;padding:0 18px;cursor:pointer;transition:background .12s,color .12s}
+body .wb-tabs button:hover:not(.on){color:var(--d-ink)}
+body .wb-tabs button.on{background:#fff;color:var(--d-ink);box-shadow:0 1px 2px rgba(20,32,44,.18)}
+
+body #wbChk{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 12px;color:var(--d-soft);font-size:13px}
+body #wbChk b{color:var(--d-ink);font-variant-numeric:tabular-nums}
+body .btn{border-radius:8px}
+body .btn-soft{background:#fff;color:var(--d-ink);border:1px solid var(--d-line);box-shadow:none}
+body .btn-soft:hover{background:var(--d-head);border-color:#C3CCD5}
+body #wbChk .btn{min-height:34px;padding:0 13px;font-size:13px}
+body .btn:focus-visible,body .wb-tabs button:focus-visible,body input:focus-visible{outline:2px solid #2563EB;outline-offset:2px}
+
+/* work-order list */
+body .wb-rows{display:block;background:#fff;border:1px solid var(--d-line);border-radius:12px;overflow:hidden}
+body .wb-all{padding:9px 14px;min-height:0;background:var(--d-head);border-bottom:1px solid var(--d-line);font-size:13px;color:var(--d-soft);font-weight:600}
+body .wb-row{border:0;border-radius:0;border-bottom:1px solid var(--d-line2);padding:10px 14px;background:#fff;transition:background .12s}
+body .wb-row:last-child{border-bottom:0}
+body .wb-row:hover{background:#FAFBFC}
+body .wb-h{flex-wrap:wrap;gap:6px 12px}
+body .wb-h b{min-width:108px;font-size:14.5px;font-weight:650;font-variant-numeric:tabular-nums}
+body .wb-m{flex:1 1 160px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--d-soft)}
+body .wb-h .wb-e{margin-left:0;min-height:30px;padding:0 12px;font-size:12.5px}
+body .wb-row.done{background:#F3FAF5;box-shadow:inset 3px 0 0 var(--d-ok)}
+body .wb-dn{color:var(--d-ok);font-size:12px;font-weight:650}
+body .st-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;background:#EEF1F4;color:var(--d-soft)}
+body .st-pill::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.75}
+body .st-pill.ok{background:#E4F3E9;color:var(--d-ok)}body .st-pill.wait{background:#FBEFD9;color:var(--d-warn)}body .st-pill.bad{background:#FBE4E1;color:#B42318}
+body .wb-p{display:flex;gap:10px;margin:8px 0 0 32px}
+body .wb-s{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:8px}
+body .wb-ph{flex:1;justify-content:center;min-height:34px;margin:0;border:1px dashed #AEB9C4;background:#FAFBFC;font-size:13px}
+body .wb-ph.ok{border-style:solid;border-color:var(--d-ok);background:#F3FAF5}
+body .wb-ed{margin:10px 0 2px 32px;border-top:1px solid var(--d-line2)}
+body .wb-edg{grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+
+/* nameplate empty state */
+.wb-empty{display:flex;justify-content:center;padding:36px 0 12px}
+.wb-plate{position:relative;width:min(620px,100%);padding:46px 44px 38px;text-align:center;border-radius:16px;background:linear-gradient(180deg,#FAFBFC,#E8ECF0);border:1px solid #C5CED7;box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(20,32,44,.08),0 16px 34px -16px rgba(20,32,44,.3);transition:border-color .15s,background .15s}
+.wb-plate::before{content:"";position:absolute;inset:11px;pointer-events:none;
+ background:
+  radial-gradient(circle at 6px 6px,#7C8894 0 2px,#C7CFD7 2.5px 4px,#fff0 4.5px) no-repeat 0 0/12px 12px,
+  radial-gradient(circle at 6px 6px,#7C8894 0 2px,#C7CFD7 2.5px 4px,#fff0 4.5px) no-repeat 100% 0/12px 12px,
+  radial-gradient(circle at 6px 6px,#7C8894 0 2px,#C7CFD7 2.5px 4px,#fff0 4.5px) no-repeat 0 100%/12px 12px,
+  radial-gradient(circle at 6px 6px,#7C8894 0 2px,#C7CFD7 2.5px 4px,#fff0 4.5px) no-repeat 100% 100%/12px 12px}
+.wb-plate svg{width:44px;height:44px;stroke:var(--d-steel);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;margin-bottom:12px}
+.wb-plate h2{font-size:20px;font-weight:650;margin:0 0 8px;color:var(--d-ink)}
+.wb-plate p{max-width:44ch;margin:0 auto 22px;color:var(--d-soft);line-height:1.55}
+.wb-plate .btn{min-height:42px;padding:0 24px;font-size:14.5px}
+.wb-plate small{display:block;margin-top:14px;color:var(--d-soft);font-size:12.5px}
+kbd{font:600 11.5px/1 inherit;font-family:inherit;padding:2px 6px;border:1px solid #C3CCD5;border-bottom-width:2px;border-radius:5px;background:#fff;color:var(--d-ink)}
+body.dragging .wb-plate{border-color:var(--d-red);background:#FFF6F4}
+#dropVeil{position:fixed;inset:10px;z-index:9000;display:none;align-items:center;justify-content:center;border:2px dashed var(--d-red);border-radius:16px;background:rgba(255,246,244,.88);color:var(--d-red-d);font-size:20px;font-weight:650;pointer-events:none}
+body.dragging #dropVeil{display:flex}
+
+/* sign + export pane */
+body .wb-go{background:#fff;border:1px solid var(--d-line);border-radius:12px;max-height:calc(100vh - 96px);overflow:auto}
+.wb-go-h{padding:12px 16px;font-weight:650;background:var(--d-head);border-bottom:1px solid var(--d-line)}
+body .wo-sigs{display:grid;grid-template-columns:1fr;gap:0}
+body .wo-sig{padding:12px 16px 10px;border-bottom:1px solid var(--d-line2)}
+body .wo-lab{margin:0 0 6px;font-size:13px;font-weight:600}
+body .wo-sig canvas{border:1.5px dashed #B3BEC9;border-radius:8px;background:#fff}
+body .wo-sa{margin:6px 0 0}body .wo-sa .btn{min-height:30px;padding:0 10px;font-size:12.5px}
+body .wb-act{position:sticky;bottom:0;display:flex;flex-direction:column;gap:8px;margin:0;padding:14px 16px;background:var(--d-head);border-top:1px solid var(--d-line)}
+#selInfo{font-size:13px;color:var(--d-soft)}#selInfo b{color:var(--d-ink)}
+body .wb-act .btn{flex:none;min-height:44px;justify-content:center;width:100%}
+body #wbPrint{background:var(--d-red);color:#fff;border:0}body #wbPrint:hover:not(:disabled){background:var(--d-red-d)}
+body #wbPrint:disabled,body #wbZip:disabled{opacity:.45;cursor:not-allowed}
+
+@media(max-width:1060px){#wbHost{grid-template-columns:minmax(0,1fr) 330px;column-gap:18px}}
+@media(max-width:900px){#wbHost,#wbHost:has(>.wb-go[hidden]){grid-template-columns:minmax(0,1fr);grid-template-areas:"tabs" "chk" "list" "go"}#wbHost>.wb-go{position:static;max-height:none;margin-top:16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+body .wb-tw{position:relative;flex:none;line-height:0}
+body .wb-th img{width:34px;height:34px;border-radius:6px;object-fit:cover}
+body .wb-tw .wb-x{position:absolute;top:-6px;right:-6px;width:18px;height:18px;min-width:0;min-height:0;padding:0;border-radius:50%;border:1px solid var(--d-line);background:#fff;color:var(--d-ink);font-size:13px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+body .wb-tw .wb-x:hover{background:#FBE4E1;color:#B42318;border-color:#F0B6AF}
+</style></head><body>
+<div class="of-w"><div class="of-h"><svg class="of-mark" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#CF3326"/><rect x="172" y="122" width="196" height="258" rx="26" fill="#fff"/><rect x="222" y="98" width="96" height="50" rx="16" fill="#FBE5E2"/><path d="M214 232 252 270 326 190" fill="none" stroke="#D93A2B" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><circle cx="178" cy="346" r="54" fill="#fff" stroke="#CF3326" stroke-width="12"/><circle cx="178" cy="346" r="22" fill="#CF3326"/></svg><h1>AMR Plate Report</h1><button type="button" class="lang-toggle" aria-label="Language / ภาษา"><span data-l="th">TH</span><span data-l="en">EN</span></button></div>
 <div class="card"><div class="card-b" id="wbHost"></div></div><div class="of-b">Phase 95 · 3 Dec 2026 · offline</div></div>
 <div class="toast" id="toast"><span class="tdot"></span><span id="toastMsg"></span><button type="button" class="toast-act" id="toastAct" style="display:none"></button></div>
 <script>
@@ -2026,7 +2118,7 @@ async function wbReadFile(f){
   await loadLib('xlsx');const buf=await f.arrayBuffer(),wb=XLSX.read(buf,{type:'array',cellDates:true}),st=wbXlsSat(buf);
   return wb.SheetNames.map((n,i)=>({a:XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''}),s:st[i]||0})).filter(x=>x.a.length).map(x=>{const d=wbParse(x.a);if(!d._sat&&x.s)d._sat=x.s;return d;}).filter(d=>d.woNo);
 }
-const stPill=t=>{t=String(t||'');const k=/complete|done|เสร็จ/i.test(t)?'ok':/hold|wait|progress|pending|รอ/i.test(t)?'wait':/fail|error|cancel|reject/i.test(t)?'bad':'';return `<span class="st-pill ${k}">${k==='ok'?'✓ ':k==='wait'?'⏸ ':k==='bad'?'✕ ':''}${esc(t)}</span>`;};
+const stPill=t=>{t=String(t||'');const k=/complete|done|เสร็จ/i.test(t)?'ok':/hold|wait|progress|pending|รอ/i.test(t)?'wait':/fail|error|cancel|reject/i.test(t)?'bad':'';return `<span class="st-pill ${k}">${esc(t)}</span>`;};
 const wbLoc=s=>{const m=String(s||'').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/);return m?`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}T${(m[4]||'00').padStart(2,'0')}:${m[5]||'00'}`:'';};
 const wbUnloc=v=>{const m=String(v||'').match(/^(\d{4})-(\d\d)-(\d\d)(?:T(\d\d):(\d\d))?/);return m?`${m[3]}/${m[2]}/${m[1]}${m[4]?` ${m[4]}:${m[5]}`:''}`:'';};
 const wbUsedTxt=d=>(d.used||[]).map(r=>(r||[]).join(' | ')).join('\n');
@@ -2130,14 +2222,14 @@ function wbOpen(host,type){
   host.innerHTML=`<div class="wb-tabs" role="tablist"><button type="button" role="tab" data-t="PM">PM</button><button type="button" role="tab" data-t="CM">CM</button></div>
 <div id="wbChk" class="wb-chk" hidden></div><div id="wbList"></div>
 <div class="wb-go" hidden><div class="wo-sigs">${WO_SIGS.map(g=>`<div class="wo-sig" data-g="${g[0]}"><div class="wo-lab">${g[2]==='Operator'?'Operator signature':g[2]==='Supervisor'?'Supervisor signature':'Customer signature'}</div><canvas width="480" height="160" aria-label="Signature pad"></canvas><div class="wo-sa"><button type="button" class="btn btn-soft" data-a="clear">Clear</button><button type="button" class="btn btn-soft" data-a="up">${cmI('img')}<span>Attach photo</span></button>${g[0]!=='cu'&&mine[g[0]]?'<button type="button" class="btn btn-soft" data-a="mine">Use saved</button>':''}<input type="file" accept="image/*" hidden></div></div>`).join('')}</div>
-<div class="wb-act"><button type="button" class="btn btn-primary" id="wbPrint">PDF</button><button type="button" class="btn btn-soft" id="wbZip" hidden>PDF per CM (ZIP)</button></div></div>`;
+<div class="wb-act"><button type="button" class="btn btn-primary" id="wbPrint">Save as PDF</button><button type="button" class="btn btn-soft" id="wbZip" hidden>PDF per CM (ZIP)</button></div></div>`;
   WO_SIGS.forEach(g=>{pads[g[0]]=woPad(host.querySelector(`.wo-sig[data-g="${g[0]}"] canvas`));});
   const rows=()=>WB.list.map((d,i)=>[d,i]).filter(([d])=>d.type===WB.view);
   const paint=()=>{
     const R=rows(),cm=WB.view==='CM';
     host.querySelectorAll('.wb-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===WB.view));
     host.querySelector('.wb-go').hidden=!R.length;host.querySelector('#wbZip').hidden=!cm;
-    host.querySelector('#wbList').innerHTML=R.length?`<div class="wb-rows"><label class="wb-all"><input type="checkbox" id="wbAll" ${R.every(([d])=>d.on!==false)?'checked':''}><span>Select all</span></label>${R.map(([d,i])=>`<div class="wb-row${d.done?' done':''}"><div class="wb-h"><input type="checkbox" data-on="${i}" ${d.on!==false?'checked':''} aria-label="Select"><b>${esc(d.woNo)}</b><span class="wb-m">${esc(d.equipmentNo)} · ${esc((d.actualFinish||d.actualStart||d.planStart||d.reqDate||'').slice(0,10))}</span>${stPill(d.status)}${d.done?'<span class="wb-dn">PDF done</span>':''}<button type="button" class="btn btn-soft wb-e" data-edit="${i}" aria-expanded="${!!d.ed}">${d.ed?'Hide details':'Edit'}</button></div>${cm?`<div class="wb-p">${['before','after'].map(k=>`<div class="wb-s"><label class="btn btn-soft wb-ph${d.photos[k]?' ok':''}"><input type="file" accept="image/*" hidden data-ph="${i}:${k}"><span>${k==='before'?'Before':'After'}</span></label>${d.photos[k]?`<span class="wb-tw"><button type="button" class="wb-th" data-view="${i}:${k}" aria-label="View photo"><img src="${d.photos[k]}" alt=""></button><button type="button" class="wb-x" data-del="${i}:${k}" aria-label="Remove photo">×</button></span>`:''}</div>`).join('')}</div>`:''}${d.ed?wbEditor(d,i):''}</div>`).join('')}</div><datalist id="wbStL"><option>Complete</option><option>Hold</option><option>Active</option><option>Closed</option></datalist>`:'';
+    host.querySelector('#wbList').innerHTML=R.length?`<div class="wb-rows"><label class="wb-all"><input type="checkbox" id="wbAll" ${R.every(([d])=>d.on!==false)?'checked':''}><span>Select all</span></label>${R.map(([d,i])=>`<div class="wb-row${d.done?' done':''}"><div class="wb-h"><input type="checkbox" data-on="${i}" ${d.on!==false?'checked':''} aria-label="Select"><b>${esc(d.woNo)}</b><span class="wb-m">${esc(d.equipmentNo)} · ${esc((d.actualFinish||d.actualStart||d.planStart||d.reqDate||'').slice(0,10))}</span>${stPill(d.status)}${d.done?'<span class="wb-dn">PDF done</span>':''}<button type="button" class="btn btn-soft wb-e" data-edit="${i}" aria-expanded="${!!d.ed}">${d.ed?'Hide details':'Edit'}</button></div>${cm?`<div class="wb-p">${['before','after'].map(k=>`<div class="wb-s"><label class="btn btn-soft wb-ph${d.photos[k]?' ok':''}"><input type="file" accept="image/*" hidden data-ph="${i}:${k}"><span>${k==='before'?'Before':'After'}</span></label>${d.photos[k]?`<span class="wb-tw"><button type="button" class="wb-th" data-view="${i}:${k}" aria-label="View photo"><img src="${d.photos[k]}" alt=""></button><button type="button" class="wb-x" data-del="${i}:${k}" aria-label="Remove photo">×</button></span>`:''}</div>`).join('')}</div>`:''}${d.ed?wbEditor(d,i):''}</div>`).join('')}</div><datalist id="wbStL"><option>Complete</option><option>Hold</option><option>Active</option><option>Closed</option></datalist>`:`<div class="wb-empty"><div class="wb-plate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/></svg><h2>Drop Work Order files here</h2><p>Export the Work Order report from CMMS as Excel (.xlsx), then drop it here or choose it from your computer.</p><button type="button" class="btn btn-primary" data-add="1">Choose Excel file</button><small><span>Open with</span> <kbd>Ctrl</kbd> + <kbd>O</kbd></small></div></div>`;
     const c=host.querySelector('#wbChk'),miss=cm?R.filter(([d])=>d.on!==false&&(!d.photos.before||!d.photos.after)):[];
     c.hidden=!WB.view;
     c.innerHTML=WB.view?`<button type="button" class="btn btn-soft" id="wbAdd">${cmI('doc')}<span>Attach Excel</span></button>${R.length?` <b>${R.length}</b> <span>work orders</span>`:''}${WB.list.length?' <button type="button" class="btn btn-soft" id="wbClear"><span>Clear list</span><span class="wb-sure">Tap again to clear</span></button>':''}${cm&&R.length?` <span>Photos complete</span> <b>${R.length-miss.length}/${R.length}</b>${miss.length>1?' <button type="button" class="btn btn-soft" id="wbMiss">Missing photos first</button>':''} <label class="btn btn-soft" style="cursor:pointer"><span>Attach photos</span><input type="file" id="wbBulk" accept="image/*" multiple hidden></label>`:''}`:'';
@@ -2150,8 +2242,7 @@ function wbOpen(host,type){
     WB.list.sort((a,b)=>a.type.localeCompare(b.type)||a.woNo.localeCompare(b.woNo));paint();
     if(!n)toast(other?'This file is for the other tab (PM / CM)':'No work orders found. Use a Work Order report from CMMS',false);
   };
-  const pop=()=>{const p=cmModal({title:'Attach Excel '+WB.view,body:`<label class="btn btn-primary wb-pick"><input type="file" accept=".xls,.xlsx" multiple hidden>${cmI('doc')}<span>Choose Excel file</span></label>`});
-    p.body.querySelector('input').onchange=async e=>{const fs=[...e.target.files];p.close();await addFiles(fs);};};
+  WB.add=addFiles;const pop=()=>{const i=document.createElement('input');i.type='file';i.accept='.xls,.xlsx';i.multiple=true;i.onchange=()=>{const fs=[...i.files];if(fs.length)addFiles(fs);};i.click();};
   const sgOf=()=>{const sig={};host.querySelectorAll('.wo-sig').forEach(e=>{const g=e.dataset.g;sig[g]={img:pads[g].toData()};});return {sig,today:woToday(),useWoDate:true,fill:true};};
   const sel=()=>rows().map(([d])=>d).filter(d=>d.on!==false).map(d=>Object.assign(d,{satisfaction:0}));
   host.addEventListener('change',async e=>{
@@ -2173,8 +2264,8 @@ function wbOpen(host,type){
   });
   host.addEventListener('click',async e=>{
     const t=e.target.closest&&e.target.closest('button');if(!t)return;
-    if(t.dataset.t){WB.view=t.dataset.t;paint();if(!rows().length)pop();return;}
-    if(t.id==='wbAdd'){pop();return;}
+    if(t.dataset.t){WB.view=t.dataset.t;paint();return;}
+    if(t.id==='wbAdd'||t.dataset.add){pop();return;}
     if(t.dataset.view){const p=WB.list[+t.dataset.view.split(':')[0]].photos;openImageViewer([{label:'Before',src:p.before},{label:'After',src:p.after}].filter(x=>x.src));return;}
     if(t.dataset.del){const [i,k]=t.dataset.del.split(':');WB.list[+i].photos[k]='';WB.list[+i].done=0;paint();return;}
     if(t.id==='wbMiss'){const x=d=>d.type==='CM'&&(!d.photos.before||!d.photos.after)?0:1;WB.list.sort((a,b)=>x(a)-x(b)||a.type.localeCompare(b.type)||a.woNo.localeCompare(b.woNo));paint();return;}
@@ -2182,7 +2273,7 @@ function wbOpen(host,type){
     if(t.id==='wbClear'){if(!t.classList.contains('armed')){t.classList.add('armed');setTimeout(()=>t.classList.remove('armed'),3000);return;}WB.list=[];paint();return;}
     if(t.id==='wbPrint'||t.id==='wbZip'){
       const L=sel();if(!L.length){toast('Select a work order first',false);return;}
-      if(t.id==='wbZip'){if(await wbExport(L,sgOf(),'',t,true)){L.forEach(d=>{d.done=1;});paint();}}else wbAskName(wbDefName(L),n=>{if(wbPrint(L,sgOf(),n)){L.forEach(d=>{d.done=1;});paint();}});
+      if(t.id==='wbZip'){if(await wbExport(L,sgOf(),'',t,true)){L.forEach(d=>{d.done=1;});paint();}}else{if(wbPrint(L,sgOf(),wbDefName(L))){L.forEach(d=>{d.done=1;});paint();}}
       return;}
     const g=t.closest('.wo-sig');if(!g||!t.dataset.a)return;
     if(t.dataset.a==='clear')pads[g.dataset.g].clear();else if(t.dataset.a==='up')g.querySelector('input[type=file]').click();else if(t.dataset.a==='mine'){pads[g.dataset.g].clear();await pads[g.dataset.g].load(woMine()[g.dataset.g]);}
@@ -2213,4 +2304,39 @@ async function wbExport(L,sg,name,btn,zip){btn.disabled=true;
   }catch(e){toast('Could not create the ZIP. Please try again',false);console.error(e);}btn.disabled=false;return false;}
 document.querySelectorAll('.lang-toggle').forEach(b=>b.addEventListener('click',()=>setLang(LANG==='th'?'en':'th')));
 document.addEventListener('DOMContentLoaded',()=>{wbOpen(document.getElementById('wbHost'),'PM');let l='th';try{l=localStorage.getItem('oma_lang')==='en'?'en':'th';}catch(e){}setLang(l,false);});
+</script><script id="desktop-ui-js">/* Desktop behaviour for PlateReport.html: drop files anywhere, keyboard shortcuts, selection summary. */
+Object.assign(I18N_TH,{
+ 'Drop Work Order files here':'ลากไฟล์ Work Order มาวางที่นี่',
+ 'Export the Work Order report from CMMS as Excel (.xlsx), then drop it here or choose it from your computer.':'ส่งออกรายงาน Work Order จาก CMMS เป็น Excel (.xlsx) แล้วลากมาวาง หรือเลือกไฟล์จากเครื่อง',
+ 'Sign and export':'เซ็นชื่อและส่งออก','selected':'รายการที่เลือก','Save as PDF':'บันทึกเป็น PDF',
+ 'Drop to add work orders':'วางเพื่อเพิ่มใบงาน','Use an Excel file (.xlsx)':'ใช้ไฟล์ Excel (.xlsx)','Open with':'เปิดด้วย'});
+(function(){
+  const init=()=>{
+  const host=document.getElementById('wbHost');if(!host||!host.querySelector('.wb-go'))return;
+  const go=host.querySelector('.wb-go'),act=go.querySelector('.wb-act'),list=host.querySelector('#wbList');
+  const h=document.createElement('div');h.className='wb-go-h';h.textContent='Sign and export';go.insertBefore(h,go.firstChild);
+  const info=document.createElement('div');info.id='selInfo';act.insertBefore(info,act.firstChild);
+  const upd=()=>{const c=[...list.querySelectorAll('input[data-on]')],n=c.filter(x=>x.checked).length;
+    info.innerHTML='<b>'+n+' / '+c.length+'</b> <span>selected</span>';
+    ['#wbPrint','#wbZip'].forEach(s=>{const b=host.querySelector(s);if(b)b.disabled=!n;});};
+  new MutationObserver(upd).observe(list,{childList:true,subtree:true});
+  host.addEventListener('change',upd);upd();
+
+  const veil=document.createElement('div');veil.id='dropVeil';veil.innerHTML='<span>Drop to add work orders</span>';document.body.appendChild(veil);
+  let depth=0;const hasFiles=e=>e.dataTransfer&&[...e.dataTransfer.types].includes('Files');
+  addEventListener('dragenter',e=>{if(!hasFiles(e))return;e.preventDefault();depth++;document.body.classList.add('dragging');});
+  addEventListener('dragover',e=>{if(hasFiles(e))e.preventDefault();});
+  addEventListener('dragleave',e=>{if(!hasFiles(e))return;if(--depth<=0){depth=0;document.body.classList.remove('dragging');}});
+  addEventListener('drop',e=>{if(!hasFiles(e))return;e.preventDefault();depth=0;document.body.classList.remove('dragging');
+    const fs=[...e.dataTransfer.files].filter(f=>/\.xlsx?$/i.test(f.name));
+    if(!fs.length){toast('Use an Excel file (.xlsx)',false);return;}
+    if(window.__wb&&window.__wb.add)window.__wb.add(fs);});
+
+  addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey||document.querySelector('.cmm-ov'))return;
+    const k=e.key.toLowerCase(),hit=s=>{const b=host.querySelector(s);if(b&&!b.disabled){e.preventDefault();b.click();}};
+    if(k==='o')hit('#wbAdd,[data-add]');else if(k==='p'||k==='s')hit('#wbPrint');
+    else if(k==='1')hit('.wb-tabs [data-t=PM]');else if(k==='2')hit('.wb-tabs [data-t=CM]');});
+  };
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
 </script></body></html>

@@ -1,11 +1,20 @@
-วิธีได้ไฟล์ AMR-Plate-Report.exe
+วิธีได้โปรแกรม AMR Plate Report
 
-1. แท็บ Actions > "Build Windows app (.exe)" > Run workflow (ไม่ต้องกรอกอะไร)
-   หรือแค่ merge โค้ดเข้า main มันจะ build ให้เอง
-2. รอ 3-5 นาที เลื่อนลงล่างสุดหัวข้อ Artifacts กดโหลด "AMR-Plate-Report-exe" (ได้ซิป ข้างในคือ exe)
-3. ดับเบิลคลิก exe ใช้ได้เลย ไม่ต้องติดตั้ง ไม่ต้องใช้เน็ต
+1. แท็บ Actions > "Build Windows app (.exe)" > Run workflow (หรือ merge เข้า main มันจะ build เอง)
+2. รอ 3-5 นาที เลื่อนลงล่างสุดหัวข้อ Artifacts จะมี 2 แบบ
+   - AMR-Plate-Report-folder        (แนะนำ) ซิป แตกแล้วได้โฟลเดอร์ exe + ไฟล์ย่อย เปิดเร็ว
+   - AMR-Plate-Report-single-exe    ไฟล์ exe ไฟล์เดียว แจกง่ายกว่า แต่เปิดช้ากว่า (แตกตัวเองทุกครั้ง)
 
-- ปุ่ม PDF: ขึ้นหน้าต่างให้เลือกที่บันทึกไฟล์ PDF
-- ปุ่ม "PDF per CM (ZIP)": ได้ซิป ต้องมี Edge หรือ Chrome ในเครื่องตอนดับเบิลคลิก make-pdf.bat
-- Windows อาจขึ้น SmartScreen "Unknown publisher": กด More info > Run anyway
-- ข้อมูลอยู่ในหน้าต่างเท่านั้น ปิดโปรแกรมแล้วหาย (เหมือนไฟล์ HTML เดิม)
+แบบโฟลเดอร์
+ - แตกซิปไว้ที่ถาวร เช่น C:\AMR\PlateReport (อย่าเปิดจากในซิป)
+ - ดับเบิลคลิก "AMR Plate Report.exe" ใช้ได้เลย
+ - อยากได้ไอคอนบนหน้าจอ: ดับเบิลคลิก Create-Desktop-Shortcut.vbs หรือคลิกขวา exe > Send to > Desktop (create shortcut)
+
+แบบไฟล์เดียว
+ - คลิกขวา exe > Send to > Desktop (create shortcut) หรือลากไปวางที่ Desktop ด้วยปุ่มขวาแล้วเลือก Create shortcuts here
+
+ใช้งาน
+ - ลากไฟล์ Excel (.xlsx) มาวางที่หน้าต่างได้เลย หรือกด Ctrl+O
+ - Ctrl+1 / Ctrl+2 สลับ PM / CM    Ctrl+P หรือ Ctrl+S บันทึกเป็น PDF
+ - ไม่ต้องใช้อินเทอร์เน็ต
+ - Windows อาจขึ้น SmartScreen "Unknown publisher": กด More info > Run anyway

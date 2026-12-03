@@ -19,18 +19,30 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Build portable exe
+      - name: Build
         working-directory: electron
         run: |
           npm install
           npm run build
+      - name: Make the folder version (exe + support files + shortcut maker)
+        shell: pwsh
+        run: |
+          Copy-Item electron/build/Create-Desktop-Shortcut.vbs electron/dist/win-unpacked/
+          Compress-Archive -Path electron/dist/win-unpacked/* -DestinationPath electron/dist/AMR-Plate-Report-folder.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: AMR-Plate-Report-exe
+          name: AMR-Plate-Report-folder
+          path: electron/dist/AMR-Plate-Report-folder.zip
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AMR-Plate-Report-single-exe
           path: electron/dist/AMR-Plate-Report.exe
           if-no-files-found: error
       - name: Attach to release (tag builds)
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: electron/dist/AMR-Plate-Report.exe
+          files: |
+            electron/dist/AMR-Plate-Report-folder.zip
+            electron/dist/AMR-Plate-Report.exe
