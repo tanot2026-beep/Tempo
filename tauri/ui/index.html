@@ -2175,11 +2175,8 @@ const wbFit=f=>WB_FIT.replace('var F=0','var F='+(f?1:0));
 const WB_FIT='(function(){var F=0,A=281*96/25.4;document.querySelectorAll(".sh").forEach(function(s){var n=s.firstChild,b=n.querySelector(".bd")||n,z=1,g=function(){b.style.zoom=z;};n.style.width="194mm";while(n.scrollHeight>A&&z>.5){z-=.02;g();}if(F&&z>=1){while(n.scrollHeight<A*.96&&z<1.45){z+=.02;g();}while(n.scrollHeight>A&&z>1){z-=.02;g();}}});})();/* ย่อเฉพาะตัวใบงาน หัวกระดาษคงขนาด */';
 function wbDoc(list,sg,title){return `<!doctype html><html lang="th"><head><meta charset="utf-8"><title>${esc(title||'ใบงาน')}</title><style>${WB_CSS}</style></head><body>${list.map(d=>wbSheetHtml(d,sg)).join('')}`;}
 function wbPrint(list,sg,title){
-  const old=document.getElementById('wbPrintFrame');if(old)old.remove();
-  const fr=document.createElement('iframe');fr.id='wbPrintFrame';fr.style.cssText='position:fixed;left:-9999px;top:0;width:210mm;height:297mm;border:0';
-  document.body.appendChild(fr);
-  fr.srcdoc=wbDoc(list,sg,title)+`<script>addEventListener("load",function(){${wbFit(sg.fill)}setTimeout(function(){print();},300);});<\/script></body></html>`;
-  return true;
+  const html=wbDoc(list,sg,title)+`<script>addEventListener("load",function(){${wbFit(sg.fill)}});<\/script></body></html>`;
+  return window.__TAURI__.core.invoke('save_pdf',{html:html,title:title||'Report'}).then(p=>{if(p)toast('PDF saved');return !!p;}).catch(e=>{toast(String(e),false);return false;});
 }
 async function wbPngAll(d,sg,fmt,only,sc){sc=sc||2;
   const fr=document.createElement('iframe');fr.style.cssText='position:fixed;left:-9999px;top:0;width:210mm;height:297mm;border:0';document.body.appendChild(fr);
@@ -2276,7 +2273,7 @@ function wbOpen(host,type){
     if(t.id==='wbClear'){if(!t.classList.contains('armed')){t.classList.add('armed');setTimeout(()=>t.classList.remove('armed'),3000);return;}WB.list=[];paint();return;}
     if(t.id==='wbPrint'||t.id==='wbZip'){
       const L=sel();if(!L.length){toast('Select a work order first',false);return;}
-      if(t.id==='wbZip'){if(await wbExport(L,sgOf(),'',t,true)){L.forEach(d=>{d.done=1;});paint();}}else{if(wbPrint(L,sgOf(),wbDefName(L))){L.forEach(d=>{d.done=1;});paint();}}
+      if(t.id==='wbZip'){if(await wbExport(L,sgOf(),'',t,true)){L.forEach(d=>{d.done=1;});paint();}}else{wbPrint(L,sgOf(),wbDefName(L)).then(ok=>{if(ok){L.forEach(d=>{d.done=1;});paint();}});}
       return;}
     const g=t.closest('.wo-sig');if(!g||!t.dataset.a)return;
     if(t.dataset.a==='clear')pads[g.dataset.g].clear();else if(t.dataset.a==='up')g.querySelector('input[type=file]').click();else if(t.dataset.a==='mine'){pads[g.dataset.g].clear();await pads[g.dataset.g].load(woMine()[g.dataset.g]);}
@@ -2342,4 +2339,4 @@ Object.assign(I18N_TH,{
   };
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
-</script><script>addEventListener("contextmenu",function(e){if(!/^(INPUT|TEXTAREA)$/.test(e.target.tagName))e.preventDefault();});</script></body></html>
+</script><script>Object.assign(I18N_TH,{"PDF saved":"บันทึก PDF แล้ว"});addEventListener("contextmenu",function(e){if(!/^(INPUT|TEXTAREA)$/.test(e.target.tagName))e.preventDefault();});</script></body></html>

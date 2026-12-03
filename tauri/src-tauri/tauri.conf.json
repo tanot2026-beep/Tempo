@@ -5,7 +5,7 @@
   "identifier": "asia.amr.platereport",
   "build": { "frontendDist": "../ui" },
   "app": {
-    "withGlobalTauri": false,
+    "withGlobalTauri": true,
     "windows": [
       {
         "title": "AMR Plate Report",
