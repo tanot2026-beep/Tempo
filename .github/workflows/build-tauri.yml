@@ -1,0 +1,30 @@
+name: Build small Windows exe (Tauri)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, tauri]
+    paths: ["tauri/**", ".github/workflows/build-tauri.yml"]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: tauri/src-tauri
+      - name: Build
+        working-directory: tauri/src-tauri
+        run: cargo build --release --features custom-protocol
+      - name: Name the exe
+        shell: pwsh
+        run: |
+          Copy-Item tauri/src-tauri/target/release/amr-plate-report.exe AMR-Plate-Report.exe
+          (Get-Item AMR-Plate-Report.exe).Length / 1MB
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AMR-Plate-Report-tauri-exe
+          path: AMR-Plate-Report.exe
+          if-no-files-found: error

@@ -1,0 +1,22 @@
+[package]
+name = "amr-plate-report"
+version = "1.0.0"
+description = "AMR Asia - Plate Report (offline desktop)"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+
+[features]
+custom-protocol = ["tauri/custom-protocol"]
+
+# Small exe: optimise for size, link-time optimisation, strip symbols.
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
