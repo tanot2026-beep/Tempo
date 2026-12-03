@@ -2,11 +2,9 @@ name: Build Windows app (.exe)
 
 on:
   workflow_dispatch:
-    inputs:
-      url:
-        description: "Web address of the deployed app (https://...). Leave empty to use repo variable APP_URL"
-        required: false
   push:
+    branches: [main]
+    paths: ["electron/**", ".github/workflows/build-exe.yml"]
     tags: ["v*"]
 
 permissions:
@@ -21,13 +19,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Write app URL into config
-        shell: bash
-        env:
-          APP_URL: ${{ github.event.inputs.url || vars.APP_URL }}
-        run: |
-          if [ -z "$APP_URL" ]; then echo "::error::Set repo variable APP_URL or pass url input"; exit 1; fi
-          node -e "require('fs').writeFileSync('electron/config.json', JSON.stringify({url: process.env.APP_URL}))"
       - name: Build portable exe
         working-directory: electron
         run: |
@@ -35,10 +26,11 @@ jobs:
           npm run build
       - uses: actions/upload-artifact@v4
         with:
-          name: AMR-Equipment-Report-exe
-          path: electron/dist/AMR-Equipment-Report.exe
+          name: AMR-Plate-Report-exe
+          path: electron/dist/AMR-Plate-Report.exe
+          if-no-files-found: error
       - name: Attach to release (tag builds)
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: electron/dist/AMR-Equipment-Report.exe
+          files: electron/dist/AMR-Plate-Report.exe

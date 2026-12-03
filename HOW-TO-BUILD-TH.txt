@@ -1,18 +1,11 @@
-วิธีสร้าง AMR-Equipment-Report.exe ผ่าน GitHub (ทำครั้งเดียว)
+วิธีได้ไฟล์ AMR-Plate-Report.exe
 
-1. คัดลอกโฟลเดอร์ "electron" และ ".github" ไปวางที่ราก (root) ของ repo แล้ว commit/push
-   (โฟลเดอร์ .github เป็นโฟลเดอร์ซ่อน ถ้ามองไม่เห็นให้เปิด Show hidden files)
-2. ใน GitHub: แท็บ Actions > "Build Windows app (.exe)" > Run workflow
-   ช่อง url ใส่ที่อยู่เว็บที่ deploy แล้ว เช่น https://xxxx.vercel.app  > Run
-   (หรือตั้งค่าถาวรที่ Settings > Secrets and variables > Actions > Variables > APP_URL)
-3. รอประมาณ 3-5 นาที เปิดงานที่รันเสร็จ ด้านล่างสุดหัวข้อ Artifacts กดโหลด
-   "AMR-Equipment-Report-exe" (ได้ซิป ข้างในคือ AMR-Equipment-Report.exe)
-4. แจกไฟล์ exe ให้ผู้ใช้ ดับเบิลคลิกเปิดได้เลย ไม่ต้องติดตั้ง
+1. แท็บ Actions > "Build Windows app (.exe)" > Run workflow (ไม่ต้องกรอกอะไร)
+   หรือแค่ merge โค้ดเข้า main มันจะ build ให้เอง
+2. รอ 3-5 นาที เลื่อนลงล่างสุดหัวข้อ Artifacts กดโหลด "AMR-Plate-Report-exe" (ได้ซิป ข้างในคือ exe)
+3. ดับเบิลคลิก exe ใช้ได้เลย ไม่ต้องติดตั้ง ไม่ต้องใช้เน็ต
 
-หมายเหตุ
-- exe เป็นหน้าต่างแอปของตัวเอง (ไม่ใช้เบราว์เซอร์) ยังต้องมีอินเทอร์เน็ต
-- เว็บอัปเดตเมื่อไหร่ แอปได้เวอร์ชันใหม่เองทันที ไม่ต้อง build ใหม่
-  ต้อง build ใหม่เฉพาะตอนเปลี่ยนไอคอนหรือที่อยู่เว็บ
-- ถ้า push แท็ก เช่น v1.0.0 ไฟล์ exe จะแนบไว้ที่หน้า Releases ให้โหลดตรงๆ
-- Windows อาจขึ้น SmartScreen "Unknown publisher" ให้กด More info > Run anyway
-  (เพราะยังไม่ได้ซื้อ code-signing certificate)
+- ปุ่ม PDF: ขึ้นหน้าต่างให้เลือกที่บันทึกไฟล์ PDF
+- ปุ่ม "PDF per CM (ZIP)": ได้ซิป ต้องมี Edge หรือ Chrome ในเครื่องตอนดับเบิลคลิก make-pdf.bat
+- Windows อาจขึ้น SmartScreen "Unknown publisher": กด More info > Run anyway
+- ข้อมูลอยู่ในหน้าต่างเท่านั้น ปิดโปรแกรมแล้วหาย (เหมือนไฟล์ HTML เดิม)
