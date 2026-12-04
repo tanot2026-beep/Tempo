@@ -2323,7 +2323,7 @@ Object.assign(I18N_TH,{
   /* Copy text: the selected work orders as plain tab-separated text (paste into Word / Excel / anywhere). */
   const cpy=document.createElement('button');cpy.type='button';cpy.className='btn btn-soft';cpy.id='wbCopy';cpy.textContent='Copy text';
   act.appendChild(cpy);
-  const clean=x=>x.replace(/ /g,' ').replace(/\s+/g,' ').trim();
+  const clean=x=>x.replace(/ /g,' ').replace(/\s+/g,' ').replace(/(\S)(\d - )/g,'$1  $2').trim();
   const woText=L=>{const box=document.createElement('div'),sg={sig:{},today:woToday(),useWoDate:true},out=[];
     box.innerHTML=L.map(d=>wbSheetHtml(d,sg)).join('');
     box.querySelectorAll('section.sh').forEach((sec,i)=>{if(i)out.push('','');
