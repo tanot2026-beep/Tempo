@@ -3,7 +3,48 @@ Object.assign(I18N_TH,{
  'Drop Work Order files here':'ลากไฟล์ Work Order มาวางที่นี่',
  'Export the Work Order report from CMMS as Excel (.xlsx), then drop it here or choose it from your computer.':'ส่งออกรายงาน Work Order จาก CMMS เป็น Excel (.xlsx) แล้วลากมาวาง หรือเลือกไฟล์จากเครื่อง',
  'Sign and export':'เซ็นชื่อและส่งออก','selected':'รายการที่เลือก','Save as PDF':'บันทึกเป็น PDF',
- 'Photos ZIP':'ZIP รูปถ่าย','No photos to export':'ยังไม่มีรูปให้ส่งออก','Saved':'บันทึกแล้ว','Drop to add work orders':'วางเพื่อเพิ่มใบงาน','Use an Excel file (.xlsx)':'ใช้ไฟล์ Excel (.xlsx)','Open with':'เปิดด้วย'});
+ 'Saved':'บันทึกแล้ว','Drop to add work orders':'วางเพื่อเพิ่มใบงาน','Use an Excel file (.xlsx)':'ใช้ไฟล์ Excel (.xlsx)','Open with':'เปิดด้วย'});
+
+/* CM ZIP: html\<date>_<CM no>.html + Photos\<date>_<CM no>_<equipment>_<before|after>.jpg + make-pdf.bat (writes the PDFs to CM\) */
+const WB_BAT_CM=String.raw`@echo off
+chcp 65001 >nul
+cd /d "%~dp0"
+set "B="
+for %%P in ("%ProgramFiles(x86)%\Microsoft\Edge\Application\msedge.exe" "%ProgramFiles%\Microsoft\Edge\Application\msedge.exe" "%ProgramFiles%\Google\Chrome\Application\chrome.exe" "%ProgramFiles(x86)%\Google\Chrome\Application\chrome.exe" "%LocalAppData%\Google\Chrome\Application\chrome.exe") do if not defined B if exist %%P set "B=%%~P"
+if not defined B (echo Edge or Chrome not found. & pause & exit /b 1)
+if not exist "%~dp0CM" mkdir "%~dp0CM"
+for %%F in ("%~dp0html\*.html") do (
+  echo %%~nF
+  "%B%" --headless --disable-gpu --no-pdf-header-footer --virtual-time-budget=8000 --user-data-dir="%TEMP%\wbpdf" --print-to-pdf="%~dp0CM\%%~nF.pdf" "file:///%~dp0html\%%~nxF"
+)
+echo.
+echo Done. PDF files are in the CM folder.
+pause`.replace(/\n/g,'\r\n');
+function wbDateIso(d){const p=n=>String(n).padStart(2,'0'),s=wbSplitDT(d.actualFinish||d.actualStart||d.planStart||d.reqDate)[0]||'';
+  let m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})$/);
+  if(m){let y=+m[3];if(y<100)y+=2000;if(y>2400)y-=543;return y+'-'+p(m[2])+'-'+p(m[1]);}
+  m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return m[1]+'-'+p(m[2])+'-'+p(m[3]);
+  return wbSafe(s)||'no-date';}
+function wbDataBytes(u){const b=atob(u.split(',')[1]||''),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a;}
+async function wbExport(L,sg,name,btn,zip){
+  btn.disabled=true;
+  try{
+    const te=new TextEncoder(),tail='<script>addEventListener("load",function(){'+wbFit(sg.fill)+'});<\/script></body></html>',used={},files=[];
+    const uniq=n=>{used[n]=(used[n]||0)+1;return used[n]>1?n+'_'+used[n]:n;};
+    L.forEach(d=>{
+      const date=wbDateIso(d),no=(wbSafe(d.woNo)||'CM'),asc=(date+'_'+no).replace(/[^\x20-\x7E]/g,'');
+      const base=uniq(asc);
+      files.push({name:'html/'+base+'.html',data:te.encode(wbDoc([d],sg,base)+tail)});
+      const eq=wbSafe(d.equipmentName||d.equipmentNo||'').slice(0,40);
+      ['before','after'].forEach(k=>{const u=d.photos&&d.photos[k];if(!u)return;
+        files.push({name:'Photos/'+uniq([date,no,eq,k].filter(Boolean).join('_'))+(/^data:image\/png/.test(u)?'.png':'.jpg'),data:wbDataBytes(u)});});
+    });
+    files.push({name:'make-pdf.bat',data:te.encode(WB_BAT_CM)});
+    wbDl(plZip(files),(L.length===1?wbSafe(L[0].woNo):wbDefName(L))+'.zip');
+    toast('Downloaded');btn.disabled=false;return true;
+  }catch(e){toast('Could not create the ZIP. Please try again',false);console.error(e);}
+  btn.disabled=false;return false;
+}
 (function(){
   const init=()=>{
   const host=document.getElementById('wbHost');if(!host||!host.querySelector('.wb-go'))return;
@@ -15,32 +56,8 @@ Object.assign(I18N_TH,{
     ['#wbPrint','#wbZip'].forEach(s=>{const b=host.querySelector(s);if(b)b.disabled=!n;});};
 
 
-  /* Photos ZIP (CM): before/after photos named  <work date>_<CM no>_<equipment>_<before|after>.jpg */
-  const pz=document.createElement('button');pz.type='button';pz.className='btn btn-soft';pz.id='wbPhotos';pz.textContent='Photos ZIP';pz.hidden=true;
-  act.appendChild(pz);
-  const p2=n=>String(n).padStart(2,'0');
-  const isoDate=d=>{const s=wbSplitDT(d.actualFinish||d.actualStart||d.planStart||d.reqDate)[0]||'';
-    let m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})$/);
-    if(m){let y=+m[3];if(y<100)y+=2000;if(y>2400)y-=543;return y+'-'+p2(m[2])+'-'+p2(m[1]);}
-    m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return m[1]+'-'+p2(m[2])+'-'+p2(m[3]);
-    return wbSafe(s)||'no-date';};
-  const cmSel=()=>{const W=window.__wb;return W?W.list.filter(d=>d.type==='CM'&&d.on!==false):[];};
-  const hasPh=d=>d.photos&&(d.photos.before||d.photos.after);
-  const syncPz=()=>{const z=host.querySelector('#wbZip');pz.hidden=!z||z.hidden;pz.disabled=!cmSel().some(hasPh);};
-  const toBytes=u=>{const b=atob(u.split(',')[1]||'');const a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a;};
-  pz.addEventListener('click',()=>{const files=[],used={};
-    cmSel().forEach(d=>{['before','after'].forEach(k=>{const u=d.photos&&d.photos[k];if(!u)return;
-      const ext=/^data:image\/png/.test(u)?'png':'jpg';
-      const eq=wbSafe(d.equipmentName||d.equipmentNo||'').slice(0,40);
-      let nm=[isoDate(d),wbSafe(d.woNo)||'CM',eq,k].filter(Boolean).join('_');
-      used[nm]=(used[nm]||0)+1;if(used[nm]>1)nm+='_'+used[nm];
-      files.push({name:nm+'.'+ext,data:toBytes(u)});});});
-    if(!files.length){toast('No photos to export',false);return;}
-    const L=cmSel(),d0=new Date();
-    wbDl(plZip(files),(L.length===1?wbSafe(L[0].woNo)+'_photos':'CM_photos_'+d0.getFullYear()+p2(d0.getMonth()+1)+p2(d0.getDate()))+'.zip');
-    toast('Downloaded');});
-  new MutationObserver(()=>{upd();syncPz();}).observe(list,{childList:true,subtree:true});
-  host.addEventListener('change',()=>{upd();syncPz();});upd();syncPz();
+  new MutationObserver(upd).observe(list,{childList:true,subtree:true});
+  host.addEventListener('change',upd);upd();
 
   const veil=document.createElement('div');veil.id='dropVeil';veil.innerHTML='<span>Drop to add work orders</span>';document.body.appendChild(veil);
   let depth=0;const hasFiles=e=>e.dataTransfer&&[...e.dataTransfer.types].includes('Files');

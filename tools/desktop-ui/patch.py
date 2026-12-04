@@ -13,6 +13,7 @@ rep('Phase 95 · 3 Dec 2026 · offline</div></div>','Created by Tanot</div></div
 rep('<title>Plate Report (offline)</title>','<title>AMR Plate Report</title>')
 rep('<h1>PM / CM work orders</h1>',MARK+'<h1>AMR Plate Report</h1>')
 rep('id="wbPrint">PDF</button>','id="wbPrint">Save as PDF</button>')
+rep('id="wbZip" hidden>PDF per CM (ZIP)</button>','id="wbZip" hidden>CM ZIP</button>')
 rep("${k==='ok'?'✓ ':k==='wait'?'⏸ ':k==='bad'?'✕ ':''}",'')
 # empty state (inline nameplate drop zone)
 EMPTY=('`<div class="wb-empty"><div class="wb-plate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/></svg>'
