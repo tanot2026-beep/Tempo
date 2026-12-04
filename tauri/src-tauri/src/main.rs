@@ -33,6 +33,27 @@ async fn save_pdf(app: AppHandle, html: String, title: String) -> Result<String,
     Ok(file.path().to_string_lossy().into_owned())
 }
 
+/// Save any file the page produces (ZIP, etc.): ask where, then write it.
+#[tauri::command]
+async fn save_file(name: String, data: String) -> Result<String, String> {
+    use base64::Engine;
+    let bytes = base64::engine::general_purpose::STANDARD
+        .decode(data)
+        .map_err(|e| e.to_string())?;
+    let ext = std::path::Path::new(&name)
+        .extension()
+        .and_then(|e| e.to_str())
+        .unwrap_or("")
+        .to_string();
+    let mut dlg = rfd::AsyncFileDialog::new().set_title("Save").set_file_name(&name);
+    if !ext.is_empty() {
+        dlg = dlg.add_filter(ext.to_uppercase(), &[ext.as_str()]);
+    }
+    let Some(f) = dlg.save_file().await else { return Ok(String::new()) };
+    std::fs::write(f.path(), bytes).map_err(|e| e.to_string())?;
+    Ok(f.path().to_string_lossy().into_owned())
+}
+
 #[cfg(not(windows))]
 async fn render_pdf(_app: &AppHandle, _html: &str) -> Result<Vec<u8>, String> {
     Err("PDF export is only available on Windows".into())
@@ -123,7 +144,7 @@ async fn render_pdf(app: &AppHandle, html: &str) -> Result<Vec<u8>, String> {
 
 fn main() {
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![save_pdf])
+        .invoke_handler(tauri::generate_handler![save_pdf, save_file])
         .run(tauri::generate_context!())
         .expect("AMR Plate Report failed to start");
 }

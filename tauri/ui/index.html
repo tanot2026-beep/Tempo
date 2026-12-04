@@ -2193,7 +2193,7 @@ async function wbPngAll(d,sg,fmt,only,sc){sc=sc||2;
   }}finally{fr.remove();}
   return out;
 }
-function wbDl(b,fn){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);}
+function wbDl(b,fn){const r=new FileReader();r.onload=()=>{window.__TAURI__.core.invoke('save_file',{name:fn,data:String(r.result).split(',')[1]||''}).then(p=>{if(p)toast('Saved');}).catch(e=>toast(String(e),false));};r.readAsDataURL(b);}
 function wbSafe(n){return String(n||'').replace(/[\\\/:*?"<>|]+/g,'-').replace(/\.pdf$/i,'').trim().slice(0,120);}
 function wbDefName(L){const d=new Date(),p=n=>String(n).padStart(2,'0');return L.length===1?L[0].woNo:L[0].type+'_'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate());}
 function wbAskName(def,go){
@@ -2309,7 +2309,7 @@ Object.assign(I18N_TH,{
  'Drop Work Order files here':'ลากไฟล์ Work Order มาวางที่นี่',
  'Export the Work Order report from CMMS as Excel (.xlsx), then drop it here or choose it from your computer.':'ส่งออกรายงาน Work Order จาก CMMS เป็น Excel (.xlsx) แล้วลากมาวาง หรือเลือกไฟล์จากเครื่อง',
  'Sign and export':'เซ็นชื่อและส่งออก','selected':'รายการที่เลือก','Save as PDF':'บันทึกเป็น PDF',
- 'Drop to add work orders':'วางเพื่อเพิ่มใบงาน','Use an Excel file (.xlsx)':'ใช้ไฟล์ Excel (.xlsx)','Open with':'เปิดด้วย'});
+ 'Photos ZIP':'ZIP รูปถ่าย','No photos to export':'ยังไม่มีรูปให้ส่งออก','Saved':'บันทึกแล้ว','Drop to add work orders':'วางเพื่อเพิ่มใบงาน','Use an Excel file (.xlsx)':'ใช้ไฟล์ Excel (.xlsx)','Open with':'เปิดด้วย'});
 (function(){
   const init=()=>{
   const host=document.getElementById('wbHost');if(!host||!host.querySelector('.wb-go'))return;
@@ -2320,8 +2320,33 @@ Object.assign(I18N_TH,{
     info.innerHTML='<b>'+n+' / '+c.length+'</b> <span>selected</span>';
     ['#wbPrint','#wbZip'].forEach(s=>{const b=host.querySelector(s);if(b)b.disabled=!n;});};
 
-  new MutationObserver(upd).observe(list,{childList:true,subtree:true});
-  host.addEventListener('change',upd);upd();
+
+  /* Photos ZIP (CM): before/after photos named  <work date>_<CM no>_<equipment>_<before|after>.jpg */
+  const pz=document.createElement('button');pz.type='button';pz.className='btn btn-soft';pz.id='wbPhotos';pz.textContent='Photos ZIP';pz.hidden=true;
+  act.appendChild(pz);
+  const p2=n=>String(n).padStart(2,'0');
+  const isoDate=d=>{const s=wbSplitDT(d.actualFinish||d.actualStart||d.planStart||d.reqDate)[0]||'';
+    let m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})$/);
+    if(m){let y=+m[3];if(y<100)y+=2000;if(y>2400)y-=543;return y+'-'+p2(m[2])+'-'+p2(m[1]);}
+    m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return m[1]+'-'+p2(m[2])+'-'+p2(m[3]);
+    return wbSafe(s)||'no-date';};
+  const cmSel=()=>{const W=window.__wb;return W?W.list.filter(d=>d.type==='CM'&&d.on!==false):[];};
+  const hasPh=d=>d.photos&&(d.photos.before||d.photos.after);
+  const syncPz=()=>{const z=host.querySelector('#wbZip');pz.hidden=!z||z.hidden;pz.disabled=!cmSel().some(hasPh);};
+  const toBytes=u=>{const b=atob(u.split(',')[1]||'');const a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a;};
+  pz.addEventListener('click',()=>{const files=[],used={};
+    cmSel().forEach(d=>{['before','after'].forEach(k=>{const u=d.photos&&d.photos[k];if(!u)return;
+      const ext=/^data:image\/png/.test(u)?'png':'jpg';
+      const eq=wbSafe(d.equipmentName||d.equipmentNo||'').slice(0,40);
+      let nm=[isoDate(d),wbSafe(d.woNo)||'CM',eq,k].filter(Boolean).join('_');
+      used[nm]=(used[nm]||0)+1;if(used[nm]>1)nm+='_'+used[nm];
+      files.push({name:nm+'.'+ext,data:toBytes(u)});});});
+    if(!files.length){toast('No photos to export',false);return;}
+    const L=cmSel(),d0=new Date();
+    wbDl(plZip(files),(L.length===1?wbSafe(L[0].woNo)+'_photos':'CM_photos_'+d0.getFullYear()+p2(d0.getMonth()+1)+p2(d0.getDate()))+'.zip');
+    toast('Downloaded');});
+  new MutationObserver(()=>{upd();syncPz();}).observe(list,{childList:true,subtree:true});
+  host.addEventListener('change',()=>{upd();syncPz();});upd();syncPz();
 
   const veil=document.createElement('div');veil.id='dropVeil';veil.innerHTML='<span>Drop to add work orders</span>';document.body.appendChild(veil);
   let depth=0;const hasFiles=e=>e.dataTransfer&&[...e.dataTransfer.types].includes('Files');
@@ -2340,4 +2365,4 @@ Object.assign(I18N_TH,{
   };
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
-</script><script>Object.assign(I18N_TH,{"PDF saved":"บันทึก PDF แล้ว"});addEventListener("contextmenu",function(e){if(!/^(INPUT|TEXTAREA)$/.test(e.target.tagName))e.preventDefault();});</script></body></html>
+</script><script>Object.assign(I18N_TH,{"PDF saved":"บันทึก PDF แล้ว","Saved":"บันทึกแล้ว"});addEventListener("contextmenu",function(e){if(!/^(INPUT|TEXTAREA)$/.test(e.target.tagName))e.preventDefault();});</script></body></html>
