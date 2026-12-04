@@ -18,13 +18,13 @@ rep("${k==='ok'?'✓ ':k==='wait'?'⏸ ':k==='bad'?'✕ ':''}",'')
 # empty state (inline nameplate drop zone)
 EMPTY=('`<div class="wb-empty"><div class="wb-plate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/></svg>'
  '<h2>Drop Work Order files here</h2><p>Export the Work Order report from CMMS as Excel (.xlsx), then drop it here or choose it from your computer.</p>'
- '<button type="button" class="btn btn-primary" data-add="1">Choose Excel file</button><small><span>Open with</span> <kbd>Ctrl</kbd> + <kbd>O</kbd></small></div></div>`')
+ '<button type="button" class="btn btn-primary" data-add="1">Choose Excel file</button><p class="wb-hint">CM photos: drop the photos or their folder too. Files named with the CM number are matched automatically.</p><small><span>Open with</span> <kbd>Ctrl</kbd> + <kbd>O</kbd></small></div></div>`')
 rep("<option>Closed</option></datalist>`:'';","<option>Closed</option></datalist>`:"+EMPTY+";")
 # no auto-popup when switching tab; Attach Excel opens the native file dialog directly
 rep("if(t.dataset.t){WB.view=t.dataset.t;paint();if(!rows().length)pop();return;}","if(t.dataset.t){WB.view=t.dataset.t;paint();return;}")
 rep("if(t.id==='wbAdd'){pop();return;}","if(t.id==='wbAdd'||t.dataset.add){pop();return;}")
 a=h.index("const pop=()=>{const p=cmModal({title:'Attach Excel '+WB.view");b=h.index("await addFiles(fs);};};",a)+len("await addFiles(fs);};};")
-h=h[:a]+"WB.add=addFiles;const pop=()=>{const i=document.createElement('input');i.type='file';i.accept='.xls,.xlsx';i.multiple=true;i.onchange=()=>{const fs=[...i.files];if(fs.length)addFiles(fs);};i.click();};"+h[b:]
+h=h[:a]+"WB.add=addFiles;const pop=()=>{const i=document.createElement('input');i.type='file';i.accept='.xls,.xlsx';i.multiple=true;i.onchange=()=>{const fs=[...i.files];if(fs.length)WB.add(fs);};i.click();};"+h[b:]
 # Save as PDF goes straight to the Save dialog (file name is chosen there)
 rep("else wbAskName(wbDefName(L),n=>{if(wbPrint(L,sgOf(),n)){L.forEach(d=>{d.done=1;});paint();}});","else{if(wbPrint(L,sgOf(),wbDefName(L))){L.forEach(d=>{d.done=1;});paint();}}")
 css=open(os.path.join(here,'desktop-ui.css'),encoding='utf-8').read();js=open(os.path.join(here,'desktop-ui.js'),encoding='utf-8').read()

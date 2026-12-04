@@ -90,3 +90,4 @@ body .wb-tw{position:relative;flex:none;line-height:0}
 body .wb-th img{width:34px;height:34px;border-radius:6px;object-fit:cover}
 body .wb-tw .wb-x{position:absolute;top:-6px;right:-6px;width:18px;height:18px;min-width:0;min-height:0;padding:0;border-radius:50%;border:1px solid var(--d-line);background:#fff;color:var(--d-ink);font-size:13px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
 body .wb-tw .wb-x:hover{background:#FBE4E1;color:#B42318;border-color:#F0B6AF}
+.wb-plate .wb-hint{margin:16px auto 0;max-width:46ch;font-size:13px;color:var(--d-soft)}
