@@ -13,6 +13,7 @@ Object.assign(I18N_TH,{
   const upd=()=>{const c=[...list.querySelectorAll('input[data-on]')],n=c.filter(x=>x.checked).length;
     info.innerHTML='<b>'+n+' / '+c.length+'</b> <span>selected</span>';
     ['#wbPrint','#wbZip'].forEach(s=>{const b=host.querySelector(s);if(b)b.disabled=!n;});};
+
   new MutationObserver(upd).observe(list,{childList:true,subtree:true});
   host.addEventListener('change',upd);upd();
 

@@ -9,6 +9,7 @@ def rep(old,new):
     assert h.count(old)==1,('anchor not found exactly once',old[:60],h.count(old))
     h=h.replace(old,new)
 MARK='<svg class="of-mark" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#CF3326"/><rect x="172" y="122" width="196" height="258" rx="26" fill="#fff"/><rect x="222" y="98" width="96" height="50" rx="16" fill="#FBE5E2"/><path d="M214 232 252 270 326 190" fill="none" stroke="#D93A2B" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><circle cx="178" cy="346" r="54" fill="#fff" stroke="#CF3326" stroke-width="12"/><circle cx="178" cy="346" r="22" fill="#CF3326"/></svg>'
+rep('Phase 95 · 3 Dec 2026 · offline</div></div>','Created by Tanot</div></div>')
 rep('<title>Plate Report (offline)</title>','<title>AMR Plate Report</title>')
 rep('<h1>PM / CM work orders</h1>',MARK+'<h1>AMR Plate Report</h1>')
 rep('id="wbPrint">PDF</button>','id="wbPrint">Save as PDF</button>')
